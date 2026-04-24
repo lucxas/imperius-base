@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Imperius Base — Calculadora de Prospecção</title>
+  <style>
+    /* ─── GOOGLE FONTS ─────────────────────────────────────────────── */
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+    /* ═══════════════════════════════════════════════════════════════════
+       VARIÁVEIS — edite aqui para mudar cores e fontes
+       ═══════════════════════════════════════════════════════════════════ */
+    :root {
+      --bg:           #0D0B12;
+      --bg-card:      #13101E;
+      --accent:       #7C3AED;
+      --accent-h:     #9D5FF5;
+      --text:         #FFFFFF;
+      --muted:        #9CA3AF;
+      --border:       #2D2640;
+      --green:        #22C55E;
+      --font-display: 'Syne', sans-serif;
+      --font-mono:    'IBM Plex Mono', monospace;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       RESET
+       ═══════════════════════════════════════════════════════════════════ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       BASE
+       ═══════════════════════════════════════════════════════════════════ */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #0D0B12;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       WRAPPER CENTRAL
+       ═══════════════════════════════════════════════════════════════════ */
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 60px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       HEADER — centralizado no topo
+       ═══════════════════════════════════════════════════════════════════ */
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 64px;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--accent) 0%, #fff 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo-sub {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #9D5FF5;
+      margin-top: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tagline {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    .header-line {
+      width: 48px;
+      height: 2px;
+      background: var(--accent);
+      opacity: 0.6;
+      margin: 20px auto 0;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       GRID PRINCIPAL — 380px esquerda | resto direita
+       ═══════════════════════════════════════════════════════════════════ */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    /* ─── COLUNA ESQUERDA ───────────────────────────────────────────── */
+    .col-left {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* card de inputs */
+    .inputs-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+    }
+
+    .inputs-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    /* inputs empilhados na coluna esquerda */
+    .inputs-row {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 14px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--muted);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s ease;
+      -webkit-appearance: none;
+    }
+
+    .field input.with-prefix {
+      padding-left: 38px;
+    }
+
+    .field input:hover  { border-color: rgba(124, 58, 237, 0.4); }
+    .field input:focus  { border-color: var(--accent); }
+    .field input::placeholder { color: #444; font-size: 14px; }
+
+    /* card de retorno — abaixo dos inputs */
+    .result-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 12px;
+      padding: 24px;
+      padding-right: 16px;
+      text-align: center;
+      position: relative;
+      overflow: visible;
+      width: 100%;
+      box-sizing: border-box;
+      transition: transform 0.3s ease;
+    }
+
+    .result-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 40% at 50% 120%, rgba(34,197,94,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    @keyframes pulse-scale {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.012); }
+      100% { transform: scale(1); }
+    }
+
+    .result-card.pulsing { animation: pulse-scale 0.45s ease; }
+
+    .result-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .result-value {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(18px, 2.8vw, 42px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: var(--green);
+      margin-bottom: 14px;
+      white-space: nowrap;
+      overflow: visible;
+    }
+
+    .result-note {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #555;
+      line-height: 1.5;
+    }
+
+    /* ─── COLUNA DIREITA — funil ────────────────────────────────────── */
+    .col-right {
+      min-width: 0; /* previne overflow no grid */
+    }
+
+    .funnel-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .funnel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .funnel-step {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 28px;
+      transition: border-color 0.2s ease;
+    }
+
+    .funnel-step:hover { border-color: rgba(124, 58, 237, 0.25); }
+
+    .funnel-step-inner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      min-width: 30px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: #FFFFFF;
+    }
+
+    .step-info { flex: 1; min-width: 0; }
+
+    .step-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .step-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #555;
+      letter-spacing: 0.03em;
+    }
+
+    /* badge — oculto por padrão, JS exibe quando teto é atingido */
+    .step-badge {
+      display: none;
+      margin-top: 5px;
+      padding: 2px 8px;
+      background: rgba(124, 58, 237, 0.18);
+      border: 1px solid rgba(124, 58, 237, 0.45);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9D5FF5;
+    }
+
+    .step-value {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 36px;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      min-width: 160px;
+      text-align: right;
+    }
+
+    /* conector entre passos */
+    .funnel-connector {
+      width: 1px;
+      height: 20px;
+      align-self: flex-start;
+      margin-left: 43px; /* alinha com centro do step-num */
+      background: linear-gradient(to bottom, rgba(124,58,237,0.6), rgba(124,58,237,0.1));
+      position: relative;
+    }
+
+    .funnel-connector::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid rgba(124, 58, 237, 0.5);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       CTA — centralizado abaixo do grid
+       ═══════════════════════════════════════════════════════════════════ */
+    .cta-wrap {
+      margin: 48px auto 0;
+      width: 400px;
+    }
+
+    .cta-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      padding: 18px 24px;
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .cta-btn:hover  { background: #9D5FF5; transform: translateY(-1px); }
+    .cta-btn:active { background: var(--accent); transform: translateY(0); }
+    .cta-btn svg    { flex-shrink: 0; }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       FOOTER
+       ═══════════════════════════════════════════════════════════════════ */
+    footer {
+      text-align: center;
+      border-top: 1px solid var(--border);
+      padding-top: 28px;
+      margin-top: 48px;
+    }
+
+    footer p {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #444;
+      letter-spacing: 0.04em;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       ANIMAÇÕES
+       ═══════════════════════════════════════════════════════════════════ */
+    @keyframes count-in {
+      from { opacity: 0.4; transform: translateY(4px); }
+      to   { opacity: 1;   transform: translateY(0); }
+    }
+
+    .animating { animation: count-in 0.15s ease forwards; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ─── HEADER ─────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="logo">Imperius Base</div>
+    <div class="logo-sub">by Imperius Assessoria</div>
+    <p class="tagline">Descubra o tamanho do mercado da sua cidade</p>
+    <div class="header-line"></div>
+  </header>
+
+  <!-- ─── GRID PRINCIPAL ─────────────────────────────────────────── -->
+  <div class="main-grid">
+
+    <!-- COLUNA ESQUERDA: inputs + retorno -->
+    <div class="col-left">
+
+      <section class="inputs-section">
+        <div class="inputs-title">// dados da sua cidade</div>
+        <div class="inputs-row">
+
+          <div class="field">
+            <label for="populacao">População da cidade</label>
+            <input
+              type="text"
+              id="populacao"
+              inputmode="numeric"
+              placeholder="Ex: 45.000"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="field">
+            <label for="ticket">Ticket médio</label>
+            <div class="input-wrap">
+              <span class="input-prefix">R$</span>
+              <input
+                type="text"
+                id="ticket"
+                inputmode="decimal"
+                placeholder="Ex: 35,00"
+                class="with-prefix"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Card de retorno abaixo dos inputs -->
+      <div class="result-card" id="result-card">
+        <div class="result-label">// retorno potencial estimado</div>
+        <div class="result-value" id="val-retorno">R$ 0,00</div>
+        <p class="result-note">
+          Calculado com base em 1% de alcance, 50% de conversão e teto de 1.000 — cenário pessimista
+        </p>
+      </div>
+
+    </div><!-- /col-left -->
+
+    <!-- COLUNA DIREITA: funil -->
+    <div class="col-right">
+      <section class="funnel-section">
+        <div class="funnel-title">// projeção de mercado</div>
+        <div class="funnel">
+
+          <!-- Passo 1 -->
+          <div class="funnel-step">
+            <div class="funnel-step-inner">
+              <div class="step-num">1</div>
+              <div class="step-info">
+                <div class="step-label">Total com WhatsApp</div>
+                <div class="step-tag">90% da população local</div>
+              </div>
+              <div class="step-value" id="val-whatsapp">—</div>
+            </div>
+          </div>
+
+          <div class="funnel-connector"></div>
+
+          <!-- Passo 2 -->
+          <div class="funnel-step">
+            <div class="funnel-step-inner">
+              <div class="step-num">2</div>
+              <div class="step-info">
+                <div class="step-label">Alcance real</div>
+                <div class="step-tag">1% da base — cenário pessimista</div>
+              </div>
+              <div class="step-value" id="val-alcance">—</div>
+            </div>
+          </div>
+
+          <div class="funnel-connector"></div>
+
+          <!-- Passo 3 — sempre visível; badge aparece quando teto é atingido -->
+          <div class="funnel-step" id="funnel-step3">
+            <div class="funnel-step-inner">
+              <div class="step-num">3</div>
+              <div class="step-info">
+                <div class="step-label">Conversões potenciais</div>
+                <div class="step-tag" id="step3-tag">50% do alcance — estimativa conservadora</div>
+                <span class="step-badge" id="step3-badge">teto de 1.000 aplicado</span>
+              </div>
+              <div class="step-value" id="val-conversoes">—</div>
+            </div>
+          </div>
+
+        </div><!-- /funnel -->
+      </section>
+    </div><!-- /col-right -->
+
+  </div><!-- /main-grid -->
+
+  <!-- ─── CTA — centralizado abaixo do grid ───────────────────────── -->
+  <div class="cta-wrap">
+    <a class="cta-btn" id="cta-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
+      <!-- WhatsApp SVG icon -->
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+        <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.558 4.116 1.535 5.845L.057 23.428a.75.75 0 0 0 .921.921l5.733-1.499A11.942 11.942 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.75a9.715 9.715 0 0 1-4.988-1.373l-.357-.213-3.706.97.986-3.607-.233-.371A9.712 9.712 0 0 1 2.25 12C2.25 6.615 6.615 2.25 12 2.25S21.75 6.615 21.75 12 17.385 21.75 12 21.75z"/>
+      </svg>
+      Quero ativar minha base agora
+    </a>
+  </div>
+
+  <!-- ─── FOOTER ───────────────────────────────────────────────────── -->
+  <footer>
+    <p>Imperius Assessoria &copy; 2025 &mdash; Guarabira, PB</p>
+  </footer>
+
+</div><!-- /page -->
+
+<script>
+  /* ══════════════════════════════════════════════════════════════════
+     CONFIGURAÇÕES — edite aqui
+     ══════════════════════════════════════════════════════════════════ */
+
+  // ► NÚMERO DO WHATSAPP — altere apenas os dígitos após +55
+  const WHATSAPP_NUMBER = '5583XXXXXXXXX';
+
+  /* ══════════════════════════════════════════════════════════════════
+     FORMATAÇÃO pt-BR
+     ══════════════════════════════════════════════════════════════════ */
+
+  const fmtInt = new Intl.NumberFormat('pt-BR');
+  const fmtBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+  function formatInt(n) {
+    return fmtInt.format(Math.round(n));
+  }
+
+  function formatBRL(n) {
+    return fmtBRL.format(n);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     MÁSCARAS DE INPUT
+     ══════════════════════════════════════════════════════════════════ */
+
+  // Aceita apenas dígitos e ponto (separador de milhar visual no campo população)
+  function maskInt(input) {
+    input.addEventListener('input', function () {
+      let raw = this.value.replace(/\D/g, '');            // só dígitos
+      if (raw === '') { this.value = ''; return; }
+      this.value = fmtInt.format(parseInt(raw, 10));      // formata com ponto
+    });
+  }
+
+  // Aceita dígitos, vírgula e ponto (ticket médio — separador decimal)
+  function maskDecimal(input) {
+    input.addEventListener('input', function () {
+      let raw = this.value.replace(/[^\d,\.]/g, '');      // só dígitos, vírgula, ponto
+      this.value = raw;
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     PARSING
+     ══════════════════════════════════════════════════════════════════ */
+
+  function parseIntInput(str) {
+    if (!str) return 0;
+    // remove tudo que não é dígito
+    const digits = str.replace(/\D/g, '');
+    return parseInt(digits, 10) || 0;
+  }
+
+  function parseDecimalInput(str) {
+    if (!str) return 0;
+    // troca vírgula por ponto para parseFloat
+    let s = str.trim().replace(',', '.');
+    // remove pontos extras (caso venham como milhar) — mantém só o último
+    const parts = s.split('.');
+    if (parts.length > 2) {
+      s = parts.slice(0, -1).join('') + '.' + parts[parts.length - 1];
+    }
+    return parseFloat(s) || 0;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     CONTADOR ANIMADO
+     ══════════════════════════════════════════════════════════════════ */
+
+  const DURATION = 600; // ms
+
+  function animateCounter(el, targetInt, formatFn) {
+    const start = performance.now();
+    const from = 0;
+
+    function step(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / DURATION, 1);
+      // ease-out cubic
+      const ease = 1 - Math.pow(1 - progress, 3);
+      const current = from + (targetInt - from) * ease;
+      if (progress < 1) {
+        el.textContent = formatFn(current);
+        requestAnimationFrame(step);
+      } else {
+        // frame final: usar targetInt exato para evitar valor fracionado residual
+        el.textContent = formatFn(targetInt);
+      }
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     CÁLCULO PRINCIPAL
+     ══════════════════════════════════════════════════════════════════ */
+
+  const elWhatsapp   = document.getElementById('val-whatsapp');
+  const elAlcance    = document.getElementById('val-alcance');
+  const elConversoes = document.getElementById('val-conversoes');
+  const elRetorno    = document.getElementById('val-retorno');
+  const resultCard   = document.getElementById('result-card');
+  const step3Tag     = document.getElementById('step3-tag');
+  const step3Badge   = document.getElementById('step3-badge');
+
+  let lastRetorno = 0;
+
+  function calc() {
+    const pop    = parseIntInput(document.getElementById('populacao').value);
+    const ticket = parseDecimalInput(document.getElementById('ticket').value);
+
+    if (pop === 0 || ticket === 0) {
+      elWhatsapp.textContent   = '—';
+      elAlcance.textContent    = '—';
+      elConversoes.textContent = '—';
+      elRetorno.textContent    = 'R$ 0,00';
+      step3Tag.textContent     = '50% do alcance — estimativa conservadora';
+      step3Badge.style.display = 'none';
+      lastRetorno = 0;
+      return;
+    }
+
+    // ── lógica exata ─────────────────────────────────────────────
+    const baseWpp    = pop * 0.90;
+    const alcance    = baseWpp * 0.01;
+    const conversoes = Math.min(alcance * 0.50, 1000);
+    const retorno    = conversoes * ticket;
+    // ─────────────────────────────────────────────────────────────
+
+    // teto atingido quando 50% do alcance >= 1.000
+    const teto = (alcance * 0.50) >= 1000;
+
+    // atualizar tag e badge do passo 3
+    if (teto) {
+      step3Tag.textContent     = 'teto de 1.000 aplicado';
+      step3Badge.style.display = 'inline-block';
+    } else {
+      step3Tag.textContent     = '50% do alcance — estimativa conservadora';
+      step3Badge.style.display = 'none';
+    }
+
+    // animar os três passos do funil
+    animateCounter(elWhatsapp,   baseWpp,    v => formatInt(v));
+    animateCounter(elAlcance,    alcance,    v => formatInt(v));
+    animateCounter(elConversoes, conversoes, v => formatInt(v));
+
+    // animar o resultado final em BRL
+    animateCounter(elRetorno, retorno, v => formatBRL(v));
+
+    // pulsar o card de resultado se o valor mudou
+    if (retorno !== lastRetorno) {
+      resultCard.classList.remove('pulsing');
+      void resultCard.offsetWidth; // reflow para reiniciar animation
+      resultCard.classList.add('pulsing');
+      resultCard.addEventListener('animationend', () => {
+        resultCard.classList.remove('pulsing');
+      }, { once: true });
+      lastRetorno = retorno;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     INICIALIZAÇÃO
+     ══════════════════════════════════════════════════════════════════ */
+
+  const inputPop    = document.getElementById('populacao');
+  const inputTicket = document.getElementById('ticket');
+
+  maskInt(inputPop);
+  maskDecimal(inputTicket);
+
+  inputPop.addEventListener('input', calc);
+  inputTicket.addEventListener('input', calc);
+
+  // Link WhatsApp dinâmico
+  document.getElementById('cta-whatsapp').href =
+    'https://wa.me/' + WHATSAPP_NUMBER;
+</script>
+</body>
+</html>
